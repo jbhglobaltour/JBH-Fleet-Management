@@ -1,0 +1,129 @@
+echo "# JBH-Fleet-Management" >> README.md
+git init
+git add README.md
+git commit -m "first commit"
+git branch -M main
+git remote add origin https://github.com/jbhglobaltour/JBH-Fleet-Management.git
+git push -u origin main
+fleetmate-app/
+├── client/          # React frontend
+├── server/          # Express backend
+├── .gitignore
+├── README.md
+└── .env.example
+
+// 1. .gitignore
+node_modules/
+dist/
+.env
+
+// 2. .env.example
+MONGO_URI=mongodb+srv://<your-cluster-url>
+JWT_SECRET=your_jwt_secret
+PORT=5000
+
+// 3. README.md (summarized)
+# FleetMate
+Fleet Management Web App (React + Express + MongoDB)
+
+## Setup
+```
+# Backend
+cd server
+npm install
+npm run dev
+
+# Frontend
+cd ../client
+npm install
+npm run dev
+```
+
+Access frontend at http://localhost:5173
+
+---
+
+// 4. server/
+server/
+├── controllers/
+│   ├── authController.js
+│   ├── vehicleController.js // Now returns assigned driver and supervisor info
+│   ├── maintenanceController.js // Now tracks and returns full revision history
+│   ├── documentController.js // Enhanced: filtering, previews, expiration alerts, edit/delete support
+│   ├── userController.js // Admin role assignment + user CRUD
+│   └── reportController.js // Returns fleet analytics data (vehicle count, expiring docs, maintenance totals)
+├── middleware/
+│   ├── auth.js
+│   └── upload.js
+├── models/
+│   ├── User.js // Includes role (admin | driver | supervisor)
+│   ├── Vehicle.js // Includes assignedDriver and supervisor fields
+│   ├── Maintenance.js // Includes history[] with { updatedBy, updatedAt, changes }
+│   └── Document.js // Includes vehicle, type, file, uploadedBy, uploadedAt, expiryDate
+├── routes/
+│   ├── auth.js
+│   ├── vehicles.js
+│   ├── maintenance.js
+│   ├── documents.js // Supports filtering, expiry alerts, edit, and delete
+│   ├── users.js
+│   └── reports.js // New: returns analytics summary for reporting dashboard
+│   ├── auth.js
+│   ├── vehicles.js
+│   ├── maintenance.js
+│   ├── documents.js // Supports filtering, expiry alerts, edit, and delete
+│   └── users.js
+├── seed.js
+├── server.js
+└── config.js
+
+// 5. client/
+client/
+├── public/
+│   └── index.html
+├── src/
+│   ├── components/
+│   │   ├── Dashboard.jsx
+│   │   ├── VehicleList.jsx
+│   │   ├── VehicleDetail.jsx
+│   │   ├── DocumentUpload.jsx // Now supports preview, expiry date, type (insurance, registration, pollution, AITP, HR, TAX), edit
+│   │   ├── DocumentList.jsx // Enhanced: delete, inline editing, type/expiry display
+│   │   ├── MaintenanceForm.jsx
+│   │   ├── PrivateRoute.jsx
+│   │   ├── LogoutButton.jsx
+│   │   ├── Navbar.jsx
+│   │   ├── UserRoleManager.jsx
+│   │   ├── AdminUserCard.jsx
+│   │   └── UserForm.jsx
+│   ├── pages/
+│   │   ├── Home.jsx
+│   │   ├── VehiclePage.jsx
+│   │   ├── Login.jsx
+│   │   ├── AdminPanel.jsx
+│   │   ├── SupervisorDashboard.jsx
+│   │   └── DocumentsPage.jsx // Document explorer: filters, previews, edit/delete
+│   ├── App.jsx
+│   ├── main.jsx
+│   ├── api.js
+│   └── context/
+│       └── AuthContext.jsx
+├── .gitignore
+├── index.html
+├── package.json
+└── vite.config.js
+
+// ✅ Document module now includes:
+// - Upload with expiry date and document type (insurance, registration, pollution, AITP, HR, TAX)
+// - DocumentUpload.jsx dropdown updated with new types
+// - Preview images/PDFs in browser
+// - List documents per vehicle
+// - Filter by type or expiry date
+// - Expiration alert tags (e.g. red if < 7 days left)
+// - Edit/delete documents
+// - DocumentList.jsx and DocumentsPage.jsx handle display, filtering, actions
+// - Custom icons and color tags per document type (e.g. 🚗 Insurance, 🧾 TAX, 🛢 Pollution)
+// - Auto-reminders/alerts prioritized for pollution and tax documents
+// - Optional email or in-app notifications for upcoming expiries (configurable per user role)
+// - Scheduled backend job (cron) to email alerts for documents expiring in next 7 days
+// - In-app toast alerts and dashboard summary section for documents nearing expiry
+// - Alert icons and badge counts added to Navbar.jsx for upcoming expiring documents (clickable to open DocumentsPage with filters applied to only show documents expiring in the next 7 days)
+// - Badge colors reflect urgency: 🔴 < 3 days, 🟠 < 7 days
